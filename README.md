@@ -1,4 +1,4 @@
-# Choom-Trade v1.0.4
+# Choom-Trade v1.0.4 for use with Cyberpunk RED
 A safe player-to-player inventory transfer UI for Cyberpunk RED.
 
 A focused player-to-player inventory transfer module for Foundry VTT 12 and the Cyberpunk RED system.
@@ -68,6 +68,16 @@ Weapons with installed upgrades are moved as one complete bundle. Stackable Gear
 - `assets/choom-trade.webp` — bundled handshake icon for the helper Macro
 - `extras/fvtt-Macro-choom-trade.json` — optional manual Macro import
 - `THIRD_PARTY_NOTICES.md` — icon provenance and licensing acknowledgements
+
+## Legal / Homebrew Content Policy
+
+This is unofficial homebrew content for use with Cyberpunk RED.
+
+This project is provided free of charge under the R. Talsorian Games Homebrew Content Policy.
+
+Choom Trade for use with Cyberpunk RED is unofficial content provided under the Homebrew Content Policy of R. Talsorian Games and is not approved or endorsed by RTG. This content references materials that are the property of R. Talsorian Games and its licensees.
+
+Cyberpunk RED and related properties are the property of R. Talsorian Games and their respective licensees.
 
 ## Artwork and icon acknowledgements
 
