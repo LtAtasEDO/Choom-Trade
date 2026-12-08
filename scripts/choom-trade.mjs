@@ -172,6 +172,81 @@ function applyItemFilters(root, state) {
   if (noMatch) noMatch.hidden = visible > 0 || root.querySelectorAll(".ct-item").length === 0;
 }
 
+function bindTradeDialog(container, source, state, closeDialog) {
+  const root = container?.querySelector(".choom-trade");
+  if (!root) return;
+
+  root.querySelector("[data-source-select]")?.addEventListener("change", (event) => {
+    closeDialog();
+    openTradeDialog({ sourceId: event.currentTarget.value, targetId: state.targetId });
+  });
+
+  root.querySelector("[data-target-select]")?.addEventListener("change", (event) => {
+    state.targetId = event.currentTarget.value;
+    root.dataset.targetId = state.targetId;
+  });
+
+  const searchInput = root.querySelector("[data-search]");
+  searchInput?.addEventListener("input", (event) => {
+    state.search = event.currentTarget.value;
+    applyItemFilters(root, state);
+  });
+  searchInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") event.preventDefault();
+  });
+
+  for (const quantityInput of root.querySelectorAll("[data-quantity]")) {
+    quantityInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") event.preventDefault();
+    });
+  }
+
+  for (const button of root.querySelectorAll("[data-filter]")) {
+    button.addEventListener("click", () => {
+      state.category = button.dataset.filter;
+      root.dataset.category = state.category;
+      for (const peer of root.querySelectorAll("[data-filter]")) peer.classList.toggle("active", peer === button);
+      applyItemFilters(root, state);
+    });
+  }
+
+  for (const button of root.querySelectorAll("[data-send]")) {
+    button.addEventListener("click", async () => {
+      const row = button.closest("[data-item-id]");
+      const selectedTarget = root.querySelector("[data-target-select]")?.value ?? "";
+      if (!selectedTarget) return ui.notifications.warn("Choose another player character first.");
+
+      const quantityInput = row.querySelector("[data-quantity]");
+      const quantity = quantityInput ? Number(quantityInput.value) : Number(row.dataset.quantityDefault ?? 1);
+      button.disabled = true;
+      button.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>Sending</span>`;
+
+      try {
+        const response = await requestTransfer({
+          sourceActorUuid: source.uuid,
+          targetActorUuid: game.actors.get(selectedTarget)?.uuid,
+          itemId: row.dataset.itemId,
+          quantity
+        });
+        ui.notifications.info(`${response.quantity > 1 ? `${response.quantity}× ` : ""}${response.itemName} sent to ${response.targetName}.`);
+        closeDialog();
+        openTradeDialog({
+          sourceId: source.id,
+          targetId: selectedTarget,
+          search: state.search,
+          category: state.category
+        });
+      } catch (error) {
+        ui.notifications.error(error.message || "Trade failed.");
+        button.disabled = false;
+        button.innerHTML = `<i class="fas fa-arrow-right"></i><span>Send</span>`;
+      }
+    });
+  }
+
+  applyItemFilters(root, state);
+}
+
 function openTradeDialog({ sourceId = null, targetId = null, search = "", category = "all", args = null } = {}) {
   const sources = sourceCharacters();
   if (!sources.length) {
@@ -187,75 +262,37 @@ function openTradeDialog({ sourceId = null, targetId = null, search = "", catego
     category
   };
 
+  const title = `Choom Trade — ${source.name}`;
+  const content = tradeDialogContent(source, state.targetId, state.search, state.category);
+  const DialogV2 = foundry?.applications?.api?.DialogV2;
+
+  if (DialogV2) {
+    const dialog = new DialogV2({
+      window: { title },
+      content,
+      buttons: [
+        {
+          action: "close",
+          label: "Close"
+        }
+      ],
+      position: { width: 790, height: "auto" },
+      classes: ["choom-trade-dialog"]
+    });
+    dialog.addEventListener("render", () => {
+      bindTradeDialog(dialog.element, source, state, () => dialog.close());
+    });
+    return dialog.render({ force: true });
+  }
+
   const dialog = new Dialog({
-    title: `Choom Trade — ${source.name}`,
-    content: tradeDialogContent(source, state.targetId, state.search, state.category),
+    title,
+    content,
     buttons: {
       close: { label: "Close" }
     },
     render: (html) => {
-      const root = html[0].querySelector(".choom-trade");
-      if (!root) return;
-
-      root.querySelector("[data-source-select]")?.addEventListener("change", (event) => {
-        dialog.close();
-        openTradeDialog({ sourceId: event.currentTarget.value, targetId: state.targetId });
-      });
-
-      root.querySelector("[data-target-select]")?.addEventListener("change", (event) => {
-        state.targetId = event.currentTarget.value;
-        root.dataset.targetId = state.targetId;
-      });
-
-      root.querySelector("[data-search]")?.addEventListener("input", (event) => {
-        state.search = event.currentTarget.value;
-        applyItemFilters(root, state);
-      });
-
-      for (const button of root.querySelectorAll("[data-filter]")) {
-        button.addEventListener("click", () => {
-          state.category = button.dataset.filter;
-          root.dataset.category = state.category;
-          for (const peer of root.querySelectorAll("[data-filter]")) peer.classList.toggle("active", peer === button);
-          applyItemFilters(root, state);
-        });
-      }
-
-      for (const button of root.querySelectorAll("[data-send]")) {
-        button.addEventListener("click", async () => {
-          const row = button.closest("[data-item-id]");
-          const selectedTarget = root.querySelector("[data-target-select]")?.value ?? "";
-          if (!selectedTarget) return ui.notifications.warn("Choose another player character first.");
-
-          const quantityInput = row.querySelector("[data-quantity]");
-          const quantity = quantityInput ? Number(quantityInput.value) : Number(row.dataset.quantityDefault ?? 1);
-          button.disabled = true;
-          button.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>Sending</span>`;
-
-          try {
-            const response = await requestTransfer({
-              sourceActorUuid: source.uuid,
-              targetActorUuid: game.actors.get(selectedTarget)?.uuid,
-              itemId: row.dataset.itemId,
-              quantity
-            });
-            ui.notifications.info(`${response.quantity > 1 ? `${response.quantity}× ` : ""}${response.itemName} sent to ${response.targetName}.`);
-            dialog.close();
-            openTradeDialog({
-              sourceId: source.id,
-              targetId: selectedTarget,
-              search: state.search,
-              category: state.category
-            });
-          } catch (error) {
-            ui.notifications.error(error.message || "Trade failed.");
-            button.disabled = false;
-            button.innerHTML = `<i class="fas fa-arrow-right"></i><span>Send</span>`;
-          }
-        });
-      }
-
-      applyItemFilters(root, state);
+      bindTradeDialog(html[0], source, state, () => dialog.close());
     }
   }, { width: 790, height: "auto", classes: ["choom-trade-dialog"] });
 
@@ -280,6 +317,8 @@ function cloneEmbeddedItemData(item) {
   delete data.folder;
   delete data.ownership;
   delete data.sort;
+  delete data.flags?.["cyberpunk-red-core"]?.cprInstallTree;
+  delete data.flags?.cprInstallTree;
   return data;
 }
 
@@ -297,9 +336,13 @@ function prepareTransferData(sourceItems, targetActor, quantity) {
   return sourceItems.map((item, index) => {
     const data = cloneEmbeddedItemData(item);
     data._id = idMap.get(item.id);
-    const originalChildren = item.system?.installedItems?.list ?? [];
+    const originalChildren = Array.from(item.system?.installedItems?.list ?? []);
     if (data.system?.installedItems) {
-      data.system.installedItems.list = originalChildren.map((id) => idMap.get(String(id))).filter(Boolean);
+      const mappedChildren = originalChildren.map((id) => idMap.get(String(id))).filter(Boolean);
+      data.system.installedItems.list = mappedChildren;
+      if (data.system.magazine && mappedChildren.length < originalChildren.length) {
+        data.system.magazine.value = 0;
+      }
     }
     if (index === 0) {
       if (Object.hasOwn(data.system ?? {}, "amount")) data.system.amount = quantity;
@@ -313,14 +356,25 @@ function prepareTransferData(sourceItems, targetActor, quantity) {
 async function compensateFailedTransfer({ sourceActor, targetActor, originals, createdIds, sourceAmount }) {
   try {
     const destinationIds = createdIds.filter((id) => targetActor.items.has(id));
-    if (destinationIds.length) await targetActor.deleteEmbeddedDocuments("Item", destinationIds);
+    if (destinationIds.length) {
+      await targetActor.deleteEmbeddedDocuments("Item", destinationIds, {
+        unloadAmmo: false,
+        deleteInstalled: true
+      });
+    }
   } catch (error) {
     console.error(`${MODULE_ID} | Could not fully roll back destination items`, error);
   }
 
   try {
     const missing = originals.filter((data) => !sourceActor.items.has(data._id));
-    if (missing.length) await sourceActor.createEmbeddedDocuments("Item", missing, { keepId: true });
+    if (missing.length) {
+      await sourceActor.createEmbeddedDocuments("Item", missing, {
+        keepId: true,
+        createInstalled: false,
+        CPRsplitStack: true
+      });
+    }
     const linkRepairs = originals
       .filter((data) => sourceActor.items.has(data._id) && data.system?.installedItems)
       .map((data) => ({
@@ -373,17 +427,44 @@ async function executeTransfer(payload) {
   }
 
   const sourceItems = bundleIds.map((id) => sourceActor.items.get(id)).filter(Boolean);
+  const hasLoadedAmmo = sourceItems.some((sourceItem) =>
+    Array.from(sourceItem.system?.installedItems?.list ?? [])
+      .some((childId) => sourceActor.items.get(String(childId))?.type === "ammo")
+  );
   const originals = sourceItems.map((sourceItem) => foundry.utils.deepClone(sourceItem.toObject()));
   const transferData = prepareTransferData(sourceItems, targetActor, quantity);
   const createdIds = transferData.map((data) => data._id);
+  const linkUpdates = [];
+  const createData = transferData.map((data) => {
+    const copy = foundry.utils.deepClone(data);
+    const linkedIds = Array.from(copy.system?.installedItems?.list ?? []);
+    if (linkedIds.length) {
+      linkUpdates.push({
+        _id: copy._id,
+        "system.installedItems.list": linkedIds
+      });
+      copy.system.installedItems.list = [];
+    }
+    return copy;
+  });
   const isPartialStack = !isBundle && quantity < available;
 
   try {
-    await targetActor.createEmbeddedDocuments("Item", transferData, { keepId: true });
+    await targetActor.createEmbeddedDocuments("Item", createData, {
+      keepId: true,
+      createInstalled: false,
+      CPRsplitStack: true
+    });
+    if (linkUpdates.length) {
+      await targetActor.updateEmbeddedDocuments("Item", linkUpdates);
+    }
     if (isPartialStack) {
       await item.update({ "system.amount": available - quantity });
     } else {
-      await sourceActor.deleteEmbeddedDocuments("Item", bundleIds);
+      await sourceActor.deleteEmbeddedDocuments("Item", bundleIds, {
+        unloadAmmo: true,
+        deleteInstalled: !hasLoadedAmmo
+      });
     }
   } catch (error) {
     await compensateFailedTransfer({
@@ -533,6 +614,19 @@ Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => {
     class: "choom-trade-sheet-button",
     icon: "fas fa-handshake",
     onclick: () => openTradeDialog({ sourceId: actor.id })
+  });
+});
+
+Hooks.on("getHeaderControlsApplicationV2", (app, controls) => {
+  const actor = app?.document;
+  if (actor?.documentName !== "Actor" || actor.type !== "character") return;
+  if (!actor.testUserPermission(game.user, "OWNER")) return;
+  if (controls.some((control) => control.action === "choom-trade")) return;
+  controls.push({
+    icon: "fas fa-handshake",
+    label: "Trade",
+    action: "choom-trade",
+    onClick: () => openTradeDialog({ sourceId: actor.id })
   });
 });
 
