@@ -1,13 +1,13 @@
-# Choom-Trade v1.0.4 for use with Cyberpunk RED
+# Choom-Trade v1.0.5 for use with Cyberpunk RED
 A safe player-to-player inventory transfer UI for Cyberpunk RED.
 
-A focused player-to-player inventory transfer module for Foundry VTT 12 and the Cyberpunk RED system.
+A focused player-to-player inventory transfer module for Foundry VTT 13 and the Cyberpunk RED system.
 
 Module creation assisted by AI.
 
 ## Compatibility
 
-- Foundry VTT 12 (verified target: 12.343)
+- Foundry VTT 12-13 (verified target: 13.351)
 - Cyberpunk RED Core 0.92.1 or newer
 - An active Gamemaster must be online to authorize transfers
 
@@ -20,7 +20,7 @@ Module creation assisted by AI.
 
 The active GM automatically creates a player-visible **Choom Trade** script Macro. The same interface is also available from the **Trade** button in the header of an owned character sheet.
 
-Version 1.0.4 is a documentation-only hot patch that records the provenance and licensing of both handshake icons used by Choom Trade. Transfer behavior is unchanged from v1.0.3. Armor or clothing whose CPR equipped state is **Equipped** remains protected.
+Version 1.0.5 adds Foundry VTT v13 and Cyberpunk RED Core 0.93.0 compatibility—including `DialogV2`, `ApplicationV2` character-sheet header controls, and safe bundle transfers—while preserving Foundry v12 support. Armor or clothing whose CPR equipped state is **Equipped** remains protected.
 
 Public helper:
 
@@ -49,7 +49,7 @@ return game.choomTrade.open(typeof args === "undefined" ? null : args);
 - The system's intrinsic **Unarmed** and **Thrown Weapon** attack entries
 - Skills, Roles, Programs, Cyberdecks, NET Architectures, and other non-inventory document types
 
-Weapons with installed upgrades are moved as one complete bundle. Stackable Gear, Drugs/Food, and Ammunition can be transferred in a chosen quantity. Received equipped items are set to **Carried** so the recipient does not automatically equip or activate them.
+Items with installed upgrades are moved as one complete bundle; loaded ammunition stays with the sender and the transferred weapon arrives unloaded. Stackable Gear, Drugs/Food, and Ammunition can be transferred in a chosen quantity. Received equipped items are set to **Carried** so the recipient does not automatically equip or activate them.
 
 ## Transfer behavior
 
