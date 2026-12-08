@@ -121,16 +121,19 @@ export function eligibleItems(actor) {
 }
 
 export function bundleItemIds(actor, rootId) {
+  const rootKey = String(rootId);
   const byId = new Map(actorItems(actor).map((item) => [documentId(item), item]));
   const collected = [];
   const seen = new Set();
-  const pending = [String(rootId)];
+  const pending = [rootKey];
 
   while (pending.length) {
     const id = pending.shift();
     if (!id || seen.has(id)) continue;
     const item = byId.get(id);
     if (!item) continue;
+    // Loaded ammo stays with the sender rather than cloning a shared ammo stack.
+    if (id !== rootKey && item.type === "ammo") continue;
     seen.add(id);
     collected.push(id);
     for (const childId of item?.system?.installedItems?.list ?? []) {
