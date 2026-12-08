@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.5 — 2026-12-08
+
+- Added Foundry VTT v13 and Cyberpunk RED Core 0.93.0 compatibility while preserving Foundry v12 support.
+- Added `getHeaderControlsApplicationV2` support so the **Trade** action appears on CPR 0.93.0's `ActorSheetV2` character sheets.
+- Prevented upgrade duplication on transferred weapon, armor, clothing, gear, and cyberware bundles by relinking `installedItems.list` after creation and stripping stale `cprInstallTree` flags.
+- Excluded loaded ammunition from transferred weapon bundles so shared ammo stacks are not duplicated and loaded rounds return cleanly to the sender.
+- Passed explicit CPR creation and deletion options during transfers and rollbacks to prevent unintended auto-stacking and maintain exact rollback safety.
+- Migrated the Choom Trade window from legacy `Dialog` to `DialogV2` (with v12 fallback) to eliminate Foundry v13 deprecation warnings.
+
 ## 1.0.4 — 2026-09-01
 
 - Added explicit attribution and licensing acknowledgement for the Font Awesome Free `fa-handshake` interface glyph supplied by Foundry VTT at runtime.
