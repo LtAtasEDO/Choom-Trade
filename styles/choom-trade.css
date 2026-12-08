@@ -7,13 +7,23 @@
   color: #e7edef;
 }
 
-.choom-trade-dialog .dialog-buttons {
+.choom-trade-dialog .dialog-form,
+.choom-trade-dialog .dialog-content {
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.choom-trade-dialog .dialog-buttons,
+.choom-trade-dialog .form-footer {
+  margin: 0;
   padding: 8px 12px 12px;
   background: #101519;
   border-top: 2px solid #f8ec32;
 }
 
 .choom-trade-dialog .dialog-button,
+.choom-trade-dialog .form-footer button,
 .choom-trade button,
 .choom-trade select,
 .choom-trade input {
@@ -28,6 +38,7 @@
 }
 
 .choom-trade-dialog .dialog-button:hover,
+.choom-trade-dialog .form-footer button:hover,
 .choom-trade button:hover,
 .choom-trade button:focus,
 .choom-trade select:focus,
@@ -38,7 +49,8 @@
   outline: none;
 }
 
-.choom-trade-dialog .dialog-button {
+.choom-trade-dialog .dialog-button,
+.choom-trade-dialog .form-footer button {
   height: 32px;
   margin: 0;
   color: #f8ec32 !important;
@@ -48,7 +60,9 @@
 }
 
 .choom-trade-dialog .dialog-button:hover,
-.choom-trade-dialog .dialog-button:focus {
+.choom-trade-dialog .dialog-button:focus,
+.choom-trade-dialog .form-footer button:hover,
+.choom-trade-dialog .form-footer button:focus {
   color: #101316 !important;
   border-color: #00e2ff !important;
   background: #00e2ff !important;
