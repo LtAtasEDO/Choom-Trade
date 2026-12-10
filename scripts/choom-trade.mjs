@@ -264,7 +264,9 @@ function openTradeDialog({ sourceId = null, targetId = null, search = "", catego
 
   const title = `Choom Trade — ${source.name}`;
   const content = tradeDialogContent(source, state.targetId, state.search, state.category);
-  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  const DialogV2 = Number(game.release?.generation ?? 12) >= 13
+    ? foundry?.applications?.api?.DialogV2
+    : null;
 
   if (DialogV2) {
     const dialog = new DialogV2({
@@ -276,11 +278,20 @@ function openTradeDialog({ sourceId = null, targetId = null, search = "", catego
           label: "Close"
         }
       ],
-      position: { width: 790, height: "auto" },
+      position: {
+        width: Math.min(790, Math.max(420, window.innerWidth - 28)),
+        height: "auto"
+      },
       classes: ["choom-trade-dialog"]
     });
     dialog.addEventListener("render", () => {
       bindTradeDialog(dialog.element, source, state, () => dialog.close());
+      requestAnimationFrame(() => {
+        const el = dialog.element;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < 12) el.style.top = "12px";
+      });
     });
     return dialog.render({ force: true });
   }
