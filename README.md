@@ -1,7 +1,6 @@
-# Choom-Trade v1.0.5 for use with Cyberpunk RED
-A safe player-to-player inventory transfer UI for Cyberpunk RED.
+# Choom Trade v1.0.6 for Cyberpunk RED
 
-A focused player-to-player inventory transfer module for Foundry VTT 13 and the Cyberpunk RED system.
+A focused, safe player-to-player inventory transfer UI for Foundry VTT v12–v13 and the Cyberpunk RED Core system.
 
 Module creation assisted by AI.
 
@@ -20,7 +19,7 @@ Module creation assisted by AI.
 
 The active GM automatically creates a player-visible **Choom Trade** script Macro. The same interface is also available from the **Trade** button in the header of an owned character sheet.
 
-Version 1.0.5 adds Foundry VTT v13 and Cyberpunk RED Core 0.93.0 compatibility—including `DialogV2`, `ApplicationV2` character-sheet header controls, and safe bundle transfers—while preserving Foundry v12 support. Armor or clothing whose CPR equipped state is **Equipped** remains protected.
+Version 1.0.6 refines Foundry VTT v12–v13 compatibility—gating `DialogV2` to v13+ so v12 stays on native V1 `Dialog`, clamping v13 dialog dimensions to the viewport, and locking banner typography—alongside CPR 0.93.0 `ApplicationV2` sheet controls and safe bundle transfers. Armor or clothing whose CPR equipped state is **Equipped** remains protected.
 
 Public helper:
 
@@ -69,6 +68,13 @@ Items with installed upgrades are moved as one complete bundle; loaded ammunitio
 - `extras/fvtt-Macro-choom-trade.json` — optional manual Macro import
 - `THIRD_PARTY_NOTICES.md` — icon provenance and licensing acknowledgements
 
+## Artwork and icon acknowledgements
+
+- **Interface handshake:** Choom Trade references the Font Awesome Free `fa-handshake` glyph through the icon font supplied by Foundry Virtual Tabletop at runtime. Font Awesome Free is created by Fonticons, Inc. and is distributed under its [Free License](https://fontawesome.com/license/free). The module does not bundle or redistribute the Font Awesome font files.
+- **Macro handshake artwork:** `assets/choom-trade.webp` is a modified and recolored raster derivative of [Handshake SVG Vector #352785](https://www.svgrepo.com/svg/352785/handshake) from SVG Repo. The source asset is marked [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Lt Atlas adapted the artwork to match Choom Trade's Cyberpunk RED Foundry presentation.
+
+See `THIRD_PARTY_NOTICES.md` for the complete acknowledgement.
+
 ## Legal / Homebrew Content Policy
 
 This is unofficial homebrew content for use with Cyberpunk RED.
@@ -78,10 +84,3 @@ This project is provided free of charge under the R. Talsorian Games Homebrew Co
 Choom Trade for use with Cyberpunk RED is unofficial content provided under the Homebrew Content Policy of R. Talsorian Games and is not approved or endorsed by RTG. This content references materials that are the property of R. Talsorian Games and its licensees.
 
 Cyberpunk RED and related properties are the property of R. Talsorian Games and their respective licensees.
-
-## Artwork and icon acknowledgements
-
-- **Interface handshake:** Choom Trade references the Font Awesome Free `fa-handshake` glyph through the icon font supplied by Foundry Virtual Tabletop at runtime. Font Awesome Free is created by Fonticons, Inc. and is distributed under its [Free License](https://fontawesome.com/license/free). The module does not bundle or redistribute the Font Awesome font files.
-- **Macro handshake artwork:** `assets/choom-trade.webp` is a modified and recolored raster derivative of [Handshake SVG Vector #352785](https://www.svgrepo.com/svg/352785/handshake) from SVG Repo. The source asset is marked [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Lt Atlas adapted the artwork to match Choom Trade's Cyberpunk RED Foundry presentation.
-
-See `THIRD_PARTY_NOTICES.md` for the complete acknowledgement.
