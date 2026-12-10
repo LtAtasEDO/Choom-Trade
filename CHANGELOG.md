@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.6 — 2026-12-09
+
+- Gated `DialogV2` to Foundry VTT v13+ (`game.release.generation >= 13`) so Foundry v12 uses native V1 `Dialog` without hitting v12's early `DialogV2` quirks.
+- Clamped `DialogV2` width and top offset to the viewport on smaller displays.
+- Locked `.ct-banner h2` to `Arial, Helvetica, sans-serif` with `border: 0` and `font-weight: 900` so Foundry v13 heading rules do not override the banner title.
+- Updated `module.json` (`verified: "13.351"`, added `"readme": "README.md"`) and cleaned up `README.md`.
+  
 ## 1.0.5 — 2026-12-08
 
 - Added Foundry VTT v13 and Cyberpunk RED Core 0.93.0 compatibility while preserving Foundry v12 support.
